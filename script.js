@@ -153,6 +153,7 @@ clearButton.addEventListener('click', function () {
 }
 );
 
+
 // Number Button
 numberButton.forEach(function (item) {
     /* Because Im using lots of elements under one tag, I must use mediaQueryAll
