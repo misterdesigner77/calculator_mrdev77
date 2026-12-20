@@ -102,10 +102,10 @@ const resultFunction = function (firstNumber, secondNumber, operator) {
 
 // Settings
 const OPERATORS = {
-    '-': sub(),
-    '+': sum(),
-    '*': times(),
-    '/': divide()
+    '-': sub,
+    '+': sum,
+    '*': times,
+    '/': divide
     };
     
 const DEBUG = true;
@@ -115,7 +115,7 @@ const clearButton = document.querySelector('.clear__button');
 const numberButton = document.querySelectorAll('.number__button');
 const operatorButton = document.querySelectorAll('.operator__button');
 const equalButton = document.querySelector('.equal__button');
-const display = document.querySelector('.display')
+const displayScreen = document.querySelector('.display')
 
 // Flag
 const STATES = [
@@ -132,6 +132,7 @@ let operator;
 let secondValue;
 let state;
 let result;
+let display;
 setFirstState();
 
 // Clear Button
@@ -142,34 +143,36 @@ clearButton.addEventListener('click', function () {
 }
 );
 
-// The machine
+// Number Button
 numberButton.forEach(function (item) {
     /* Because Im using lots of elements under one tag, I must use mediaQueryAll
     This method returns me a list which I have to iterate */
     item.addEventListener('click', function () {
-        if (DEBUG) {
-        console.log(`A number button was pressed - Value: ${item.textContent}`)
-    }
     if (state === STATES[0]) {
         // Number pressed on First Value Flag
         buffer += item.textContent;  
 
         if (DEBUG) {
-            console.log(`First value flag, concatenating to buffer: ${buffer}`)
+            console.log(`Number button on First value flag, concatenating to buffer: ${buffer}`)
         };
 
     } else if (state === STATES[1]) {
         // Number pressed on Operator flag
-        if (!operator) {} // TODO - simply do nothing
+        if (!operator) {
+            if (DEBUG) {
+                console.log("Error - Operator missing")
+                return
+            }
+        }
 
-        operator = OPERATORS[item.textContent];
+        operator = OPERATORS[buffer];
         state = STATES[2];
+        buffer = item.textContent;
 
         if (DEBUG) {
             console.log(`Number button pressed on Operator stage`);
             console.log(`Saving Operator and changing state`);
-            console.log(`Operator: ${operator}`);
-            console.log(`state: ${state}`);
+            console.log(`Operator: ${operator} / state: ${state}`);
         };
 
     } else if (state === STATES [2]) {
@@ -179,55 +182,85 @@ numberButton.forEach(function (item) {
         if (DEBUG) {
             console.log("Number button pressed on Second Number flag");
             console.log(`Concatenating buffer: ${buffer}`);
-        }
+        } 
 
-    }
+    } else {
+            if (DEBUG) {console.log("Weird user behavior detected")}
+        };
     })
 })
 
+// Operator Button
 operatorButton.forEach(function (item) {
     item.addEventListener('click', function() {
-        if ()
+        if (state === STATES[[0]]) {
+            // Operator Button on first flag
+            if (!buffer) {
+                if (DEBUG) {
+                    console.log("Error -f None first value and Operator pressed")
+                    return
+                }
+            };
+
+            firstValue = Number(buffer);
+            buffer = item.textContent;
+            state = STATES[1];
+
+            if (DEBUG) {
+                console.log("Operator button pressed on First Value Flag");
+                console.log("Buffer Value is not None");
+                console.log("Converting to number, storing in variable and changing flag");
+                console.log(`First Value: ${firstValue} / State: ${state} / Buffer: ${buffer}`);
+            }
+        } else if (state === STATES[1]) {
+            // Operator button on Opeator flag
+            buffer = item.textContent;
+
+            if (DEBUG) {console.log("Multiple operators on Operator Flag. Saving the last one")}
+
+        } else if (state === STATES[2]) {
+            // Operator button on Second Value flag
+            if (operator === '/' && secondValue === 0) {} // Have fun
+
+            secondValue = Number(buffer);
+            buffer = 0;
+            firstValue = resultFunction(firstValue, secondValue, operator);
+            display = firstValue;
+            operator = OPERATORS[item.textContent];
+
+            if (DEBUG) {
+                console.log("Operator pressed on Second Value Flag");
+                console.log("Storing calculation and preparing next one");
+                console.log(`Result: ${firstValue} / Operator: ${operator} / State: ${state}`);
+            }
+
+        } else {
+            if (DEBUG) {console.log("Weird user behavior detected")}
+        }
     })
 })
 
+// Equal Button
+equalButton.addEventListener('click', function () {
+    if (operator === '/' && secondValue === 0) {} // Have fun
+    
+    if (!firstValue || !operator) {
+        // 0 can be accepted on second value
+        if (DEBUG) {
+            console.log("Error - Equal pressed without full argument.")
+            return
+        }
+    } 
 
-/* IF THE FLAG IS FIRST VALUE / 
-    IF THE BUTTON PRESSED IS OPERATOR / 
-             IF BUFFER IS 0 - ERROR /
-             FIRSTVALUE = stringConverter
-             CHANGE THE STATE
-    IF IS A NUMBER
-        CONCATENATE THE STRING
-    ELSE / NOT VALID
+    secondValue = Number(buffer);
+    buffer = 0;
+    display = resultFunction(firstValue, secondValue, operator);
+    state = STATES[0];
 
-IF THE FLAG IS OPERATOR /
-    BUFFER = OPERATOR
-    IF THE BUTTON PRESSED IS NUMBER /
-        IF THERE IS NO OPERATOR / ERROR
-        OPERATOR = OPERATORS['x']
-        CHANGE THE STATE
+    if (DEBUG) {
+        console.log("Equal button Pressed, all the values are present")
+        console.log(`First value: ${firstValue} / Second Value: ${secondValue} / Operator: ${operator}`)
+        console.log(`Cleaning buffer, calculating result: ${display} / state: ${state}`)
+    }
 
-    IF THE BUTTON IS AN OPERATOR
-        BUFFER = OPERATOR
-
-    ELSE / NOT VALID
-
-IF THE FLAG IS SECOND VALUE /
-
-    IF THE BUTTON PRESSED IS EQUAL /
-        IF THE OPERATOR IS DIVIDE AND THE SECOND NUMBER IS 0 /
-
-        SECONDVALUE = NUMBER(BUFFER)
-        DISPLAY RESULTFUNCTION()
-        SETFIRSTSTATE()
-
-    IF THE BUTTON PRESSED IS OPERATOR
-        IF THE OPERATOR IS DIVIDE AND THE SECOND NUMBER IS 0 /
-
-        FIRSTVALUE = RESULTFUNCION
-        OPERATOR = OPERATORS['X']
-
-    IF THE BUTTON PRESSED IS A NUMBER
-        CONCATENATE THE STRING - BUFFER
-*/
+})
