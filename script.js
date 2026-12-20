@@ -226,7 +226,7 @@ operatorButton.forEach(function (item) {
             }
         } else if (state === STATES[1]) {
             // Operator button on Opeator flag
-            buffer = item.textContent;
+            buffer = buffer.slice(0, -1) + item.textContent;
 
             if (DEBUG) {console.log("Multiple operators on Operator Flag. Saving the last one")}
 
@@ -293,7 +293,6 @@ backspaceButton.addEventListener('click', function () {
             console.log(`New first value: ${firstValue}`)
         }
     } else if (state == STATES[1]) {
-        console.log(`Buffer length: ${buffer.length} / firstValue: ${firstValueLength} / buffer: ${buffer}`)
         if (Number(buffer.length) === firstValueLength + 1) {
             state = STATES[0];
 
@@ -306,16 +305,20 @@ backspaceButton.addEventListener('click', function () {
 
         buffer = buffer.slice(0, -1);
         console.log(`Currently buffer: ${buffer}`)
+    } else {
+        if (Number(buffer.length) === firstValueLength + 3 ) {
+            state = STATES[1];
+
+            if (DEBUG) {
+                console.log("Buffer reached Operator level, changing state");
+            }
+        }
+
+        buffer = buffer.slice(0, -1);
+
+        if (DEBUG) {
+            console.log(`Backspace pressed on Second Value`)
+            console.log(`New Buffer: ${buffer}`)
+        }
     }
-/*
-
-    if flag is 1 /
-    if buffer.lenght = firstValueLenght / Change state
-        it can erase once
-
-        if flag is 2 /
-        if buffer.lenght = firstValueLenght / change state
-        it can erase firstValueLenght + 1
-        
-    */
 })
