@@ -1,0 +1,41 @@
+*, *::after, *::before {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {    
+    font-size: 62,5%;
+}
+
+body {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+main {
+    background: green;
+
+    height: 50vh;
+    max-width: 20rem;
+    min-width: 10rem;
+    overflow: hidden;
+    padding: 2rem;
+
+    border-radius: 16px;
+
+    display: grid;
+    grid-area: 4/4;
+
+    .display__box {
+        background: white;
+        max-height: 70%;
+        min-width: 50%;
+    }
+    
+    .btn {
+        width: 3rem;
+    }
+}
