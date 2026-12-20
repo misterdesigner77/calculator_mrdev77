@@ -101,12 +101,6 @@ const resultFunction = function (firstNumber, secondNumber, operator) {
     return operator(firstNumber, secondNumber)
 }
 
-function separateBuffer () {
-    let firstValueB = buffer.slice(1, firstValueLength + 1);
-    let operatorB = buffer[firstValueLength + 1];
-    let secondValueB = buffer.slice(firstValueLength +2);
-}
-
 // Settings
 const OPERATORS = {
     '-': sub,
@@ -161,7 +155,12 @@ numberButton.forEach(function (item) {
     item.addEventListener('click', function () {
     if (state === STATES[0]) {
         // Number pressed on First Value Flag
-        buffer += item.textContent;  
+        buffer += item.textContent;
+        
+        if (Number(buffer[0]) === 0) {
+            buffer = buffer.slice(1)
+            if (DEBUG) {console.log(`Buffer without 0: ${buffer}`)}
+        }
 
         if (DEBUG) {
             console.log(`Number button on First value flag, concatenating to buffer: ${buffer}`)
@@ -176,7 +175,7 @@ numberButton.forEach(function (item) {
             }
         }
 
-        operator = OPERATORS[buffer.slice(firstValueLength + 1)];
+        operator = OPERATORS[buffer.slice(firstValueLength)];
         state = STATES[2];
         buffer += item.textContent;
 
@@ -213,8 +212,8 @@ operatorButton.forEach(function (item) {
                 }
             };
             
-            firstValueLength = buffer.length - 1;
-            firstValue = Number(buffer.slice(1));
+            firstValueLength = buffer.length;
+            firstValue = Number(buffer);
             operator = OPERATORS[item.textContent]
             buffer += item.textContent;
             state = STATES[1];
@@ -228,6 +227,7 @@ operatorButton.forEach(function (item) {
         } else if (state === STATES[1]) {
             // Operator button on Opeator flag
             buffer = buffer.slice(0, -1) + item.textContent;
+            console.log(buffer)
 
             if (DEBUG) {console.log("Multiple operators on Operator Flag. Saving the last one")}
 
@@ -235,7 +235,7 @@ operatorButton.forEach(function (item) {
             // Operator button on Second Value flag
             if (operator === '/' && secondValue === 0) {} // Have fun
 
-            secondValue = Number(buffer.slice(firstValueLength + 2));
+            secondValue = Number(buffer.slice(firstValueLength + 1));
             buffer = 0;
             firstValue = resultFunction(firstValue, secondValue, operator);
             display = firstValue;
@@ -265,8 +265,7 @@ equalButton.addEventListener('click', function () {
         }
     } 
 
-    secondValue = Number(buffer.slice(firstValueLength + 2));
-    separateBuffer();
+    secondValue = Number(buffer.slice(firstValueLength + 1));
     buffer = 0;
     display = resultFunction(firstValue, secondValue, operator);
     state = STATES[0];
