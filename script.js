@@ -79,6 +79,7 @@ function divide (x, y) {
 function setFirstState () {
     buffer = 0;
     firstValue = 0;
+    firstValueLength = 0;
     operator = 0;
     secondValue = 0;
     state = STATES[0];
@@ -100,6 +101,17 @@ const resultFunction = function (firstNumber, secondNumber, operator) {
     return operator(firstNumber, secondNumber)
 }
 
+function separateBuffer () {
+    let firstValueB = buffer.slice(1, firstValueLength + 1);
+    let operatorB = buffer[firstValueLength + 1];
+    let secondValueB = buffer.slice(firstValueLength +2);
+
+    console.log(`First number length: ${firstValueLength}`)
+    console.log(`Buffer text control / Buffer: ${buffer} / First Value: ${firstValueB} / Operator: ${operatorB} / Second Value ${secondValueB}`);
+            
+    
+}
+
 // Settings
 const OPERATORS = {
     '-': sub,
@@ -115,6 +127,7 @@ const clearButton = document.querySelector('.clear__button');
 const numberButton = document.querySelectorAll('.number__button');
 const operatorButton = document.querySelectorAll('.operator__button');
 const equalButton = document.querySelector('.equal__button');
+const backspaceButton = document.querySelector('.backspace__button');
 const displayScreen = document.querySelector('.display')
 
 // Flag
@@ -128,8 +141,10 @@ const STATES = [
 // Setup
 let buffer;
 let firstValue;
+let firstValueLength;
 let operator; 
 let secondValue;
+let secondValueLength;
 let state;
 let result;
 let display;
@@ -165,9 +180,9 @@ numberButton.forEach(function (item) {
             }
         }
 
-        operator = OPERATORS[buffer];
+        operator = OPERATORS[buffer.slice(firstValueLength + 1)];
         state = STATES[2];
-        buffer = item.textContent;
+        buffer += item.textContent;
 
         if (DEBUG) {
             console.log(`Number button pressed on Operator stage`);
@@ -201,16 +216,18 @@ operatorButton.forEach(function (item) {
                     return
                 }
             };
-
-            firstValue = Number(buffer);
-            buffer = item.textContent;
+            
+            firstValueLength = buffer.length - 1;
+            firstValue = Number(buffer.slice(1));
+            operator = OPERATORS[item.textContent]
+            buffer += item.textContent;
             state = STATES[1];
-
+            
             if (DEBUG) {
                 console.log("Operator button pressed on First Value Flag");
                 console.log("Buffer Value is not None");
                 console.log("Converting to number, storing in variable and changing flag");
-                console.log(`First Value: ${firstValue} / State: ${state} / Buffer: ${buffer}`);
+                console.log(`First Value: ${firstValue} / State: ${state} / Operator: ${operator}`);
             }
         } else if (state === STATES[1]) {
             // Operator button on Opeator flag
@@ -222,7 +239,7 @@ operatorButton.forEach(function (item) {
             // Operator button on Second Value flag
             if (operator === '/' && secondValue === 0) {} // Have fun
 
-            secondValue = Number(buffer);
+            secondValue = Number(buffer.slice(firstValueLength + 2));
             buffer = 0;
             firstValue = resultFunction(firstValue, secondValue, operator);
             display = firstValue;
@@ -252,15 +269,22 @@ equalButton.addEventListener('click', function () {
         }
     } 
 
-    secondValue = Number(buffer);
+    secondValue = Number(buffer.slice(firstValueLength + 2));
+    separateBuffer();
     buffer = 0;
     display = resultFunction(firstValue, secondValue, operator);
     state = STATES[0];
-
+    
     if (DEBUG) {
         console.log("Equal button Pressed, all the values are present")
         console.log(`First value: ${firstValue} / Second Value: ${secondValue} / Operator: ${operator}`)
         console.log(`Cleaning buffer, calculating result: ${display} / state: ${state}`)
+        // separateBuffer();
     }
+
+})
+
+// Backspace Button
+backspaceButton.addEventListener('click', function () {
 
 })
