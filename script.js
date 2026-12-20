@@ -105,11 +105,6 @@ function separateBuffer () {
     let firstValueB = buffer.slice(1, firstValueLength + 1);
     let operatorB = buffer[firstValueLength + 1];
     let secondValueB = buffer.slice(firstValueLength +2);
-
-    console.log(`First number length: ${firstValueLength}`)
-    console.log(`Buffer text control / Buffer: ${buffer} / First Value: ${firstValueB} / Operator: ${operatorB} / Second Value ${secondValueB}`);
-            
-    
 }
 
 // Settings
@@ -279,12 +274,48 @@ equalButton.addEventListener('click', function () {
         console.log("Equal button Pressed, all the values are present")
         console.log(`First value: ${firstValue} / Second Value: ${secondValue} / Operator: ${operator}`)
         console.log(`Cleaning buffer, calculating result: ${display} / state: ${state}`)
-        // separateBuffer();
     }
 
 })
 
 // Backspace Button
 backspaceButton.addEventListener('click', function () {
+    if (state === STATES[0]) {
+        if (buffer.length === 0) {
+            if (DEBUG) {console.log("There is nothing to erase")}
+            return
+        }
+        buffer = buffer.slice(0, Number(buffer.length) - 1);
+        firstValue = Number(buffer)
 
+        if (DEBUG) {
+            console.log("Backspace pressed on first stage")
+            console.log(`New first value: ${firstValue}`)
+        }
+    } else if (state == STATES[1]) {
+        console.log(`Buffer length: ${buffer.length} / firstValue: ${firstValueLength} / buffer: ${buffer}`)
+        if (Number(buffer.length) === firstValueLength + 1) {
+            state = STATES[0];
+
+            if (DEBUG) {
+                console.log("Backspace pressed on Operator flag without operator")
+                console.log("Flag set to 0")
+            }
+            
+        }
+
+        buffer = buffer.slice(0, -1);
+        console.log(`Currently buffer: ${buffer}`)
+    }
+/*
+
+    if flag is 1 /
+    if buffer.lenght = firstValueLenght / Change state
+        it can erase once
+
+        if flag is 2 /
+        if buffer.lenght = firstValueLenght / change state
+        it can erase firstValueLenght + 1
+        
+    */
 })
