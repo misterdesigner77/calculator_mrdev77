@@ -13,11 +13,12 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    background: 
+    linear-gradient(rgba(0, 0, 0, 0.6)),
+    url(./bkg.jpg) right / cover no-repeat;
 }
 
 main {
-    background: green;
-
     height: 50vh;
     max-width: 20rem;
     min-width: 10rem;
@@ -26,16 +27,45 @@ main {
 
     border-radius: 16px;
 
-    display: grid;
-    grid-area: 4/4;
+    display: flex;
+    flex-direction: column;
+
+    background: rgba(40, 40, 40, 0.2);
+    backdrop-filter: blur(10px);
+    box-shadow: 10px 10px 20px rgba(0, 0, 0, 0.8);
 
     .display__box {
-        background: white;
-        max-height: 70%;
+        background: rgba(0, 0, 0, 0.6);
+        border-radius: 15px;
+        color: white;
+        max-height: 40%;
+        min-height: 3rem;
         min-width: 50%;
     }
-    
+
+    .control__button {
+        display: inline-block;
+        
+        .clear__button,
+        .equal__button,
+        .backspace__button {
+            flex-wrap: wrap;
+    }}
+
     .btn {
         width: 3rem;
+        background: rgb(83, 82, 82);
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        color: white;
+        cursor: pointer;
+        transition: 0.5s ease;
+
+        &:hover {
+            scale: 1.1;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+            background-color: blueviolet;
+        }
     }
 }
