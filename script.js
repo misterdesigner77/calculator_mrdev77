@@ -1,141 +1,161 @@
-'use strict'
+    'use strict' 
 
-/* 
-    Hey! Its already V2 :D
-    Now I felt comfortable dealing with objects in JS so I tried to apply it here
-    I tried to use JS stuff like arrows and terciary, but in terciary case, i was not sucessfull.
-    Anyway the time for this refactor was great, its really organized too.
-    The code isnt done, there is a lot of limitations gave by Odins to aplly, mostly in buffer
-    I want u to compare last code with this one, even tough its not ready.
-    I will finish it, but use it to really build the objects on my mind, i feel like i used
-    this.data. too many times.
-    Point where I can upgrade further, some technics and etc
-*/
- 
-
-const debug = {
-    key: true,
-    log (...message) {
-        if (this.key) console.log(...message)
-    }
-}
-
-const calculator = {
-    operations: {
-    '+': (x,y) => {return x + y;},
-    '-': (x,y) => {return x - y},
-    '*': (x,y) => {return x * y},
-    '/': (x,y) => {return x / y}
-    },
-
-    calculate (x, y, operator) {
-        if (!this.check(x, y, operator)) return;
-
-        return this.operations[operator](Number(x), Number(y));
-    },
-
-    check (...parameters) {
-        for (const parameter of parameters) if (!parameter) return false;
-        return true;
-    }
-
-}
-
-const buffer = {
-    data: {
-        value1: "",
-        value2: "",
-        op: ""
-    },
-
-    reset () {
-        for (const variable in this.data) {
-            this.data[variable] = "";
-        };
-        debug.log('Data reset'); 
-    },
-
-    result () {
-        const result = calculator.calculate(this.data.value1, this.data.value2,
-                                                this.data.op);
-        debug.log('Result:', `${result}`);
-        this.reset();
-        return result;
-    },
-
-    eqlPress () {return this.result()},
-
-    nmbPress (val) {
-        if (val === '0' && this.data.value1 === '0' || this.data.value2 === '0') return;
-
-        if (this.data.op) {
-            this.data.value2 += val;
-            debug.log('Second value:', `${this.data.value2}`);
-            } else {
-                this.data.value1 += val;
-                debug.log('First value:', `${this.data.value1}`)}
-    },
-
-    opPress (val) {
-        if (!this.data.value1) return;
-        if (!this.data.op) {
-                this.data.op = val;
-                debug.log('Operador adicionado:', `${val}`)
-        } else {
-            if (!this.data.value2) {
-                    this.data.op = val;
-                    debug.log('Operador substituido: ', `${val}`, `${this.data.value1}`)
-            } else 
-                this.data.value1 = this.result()
-                this.data.op = val;
+    const debug = {
+        key: true,
+        log (...message) {
+            if (this.key) console.log(...message)
         }
-    },
-
-    bksPress () {
-        this.data.text = this.data.text.slice(0, -1);
-        debug.log('Bkspace. Buffer:', `${this.data.text}`)
-        if (this.data.text.length === (this.data.threshold - 2)) this.data.op = ""
-    },
-
-    buffer () {
-        const {value1, value2, op} = this.data;
-        return `${value1}` + `${op}` +`${value2}`
     }
-}
 
-const display = document.querySelector('.display')
+    const calculator = {
+        operations: {
+        '+': (x,y) => {return x + y;},
+        '-': (x,y) => {return x - y},
+        '*': (x,y) => {return x * y},
+        '/': (x,y) => {return x / y}
+        },
+
+        round (value) {
+            const threshold = 3;
+            return Math.round((value * (10 ** threshold))) / (10 ** threshold)
+        },
+
+        calculate (x, y, op) {
+            if (!this.check(x, y, op)) return;
+
+            if (op === '/' && y === '0') {
+                return 'Are u joking me?'
+            }
+            if (x === '3' && op === '/' && y === '1998') {
+                // EasterEgg
+            }
+
+            return String(this.round(this.operations[op](Number(x), Number(y))));
+        },
+
+        check (...parameters) {
+            for (const parameter of parameters) if (!parameter) return false;
+            return true;
+        }
+
+    }
+
+    const buffer = {
+        data: {
+            value1: "",
+            value2: "",
+            op: ""
+        },
+
+        isFloat (value, val) {
+            if (value.includes('.') && val === '.') return true;
+            return false
+        },
+
+        reset () {
+            for (const variable in this.data) {
+                this.data[variable] = "";
+            };
+            debug.log('Data reset'); 
+        },
+
+        result () {
+            const result = calculator.calculate(this.data.value1, this.data.value2,
+                                                    this.data.op);
+            debug.log('Result:', `${result}`);
+            this.reset();
+            return result;
+        },
+
+        eqlPress () { if (this.data.op && this.data.value1 && this.data.value2)
+            return this.result()
+        },
+
+        nmbPress (val) {
+            if (val === '0' && (this.data.value1 === '0' || this.data.value2 === '0')) return;
+
+            if (this.data.op) {
+                if (!this.isFloat(this.data.value2, val)) this.data.value2 += val;
+                debug.log('Second value:', `${this.data.value2}`);
+                } else {
+                    if (!this.isFloat(this.data.value1, val)) this.data.value1 += val;
+                    debug.log('First value:', `${this.data.value1}`)}
+        },
+
+        opPress (val) {
+            if (!this.data.value1) return;
+            if (!this.data.op) {
+                    this.data.op = val;
+                    debug.log('Operador adicionado:', `${val}`)
+            } else {
+                if (!this.data.value2) {
+                        this.data.op = val;
+                        debug.log('Operador substituido: ', `${val}`, `${this.data.value1}`)
+                } else {  
+                    this.data.value1 = this.result()
+                    this.data.op = val; }
+            }
+        },
+
+        bksPress () {
+            const {value1, value2, op} = this.data;
+            if (value2) {
+                this.data.value2 = value2.slice(0,-1);
+                debug.log('Second Value erased:', `${this.data.value2}`);
+                return;
+            } else if (op) {
+                this.data.op = op.slice(0, -1)
+                debug.log('Op erased:', `${op}`);
+                return;
+            } else if (!value1) {
+                debug.log('Nothing to erase');
+                return }
+        
+            this.data.value1 = value1.slice(0,-1);
+            debug.log('First Value erased:', `${this.data.value1}`);
+                
+
+        },
+
+        buffer () {
+            const {value1, value2, op} = this.data;
+            return `${value1}` + `${op}` +`${value2}`
+        }
+    }
+
+    const display = document.querySelector('.display')
 
 
-document.querySelector('.clear__button')
-.addEventListener('click', function () {
-    buffer.reset();
-    display.textContent = buffer.buffer();
-});
+    document.querySelector('.clear__button')
+    .addEventListener('click', function () {
+        buffer.reset();
+        display.textContent = buffer.buffer();
+    });
 
-document.querySelectorAll('.number__button')
-.forEach(function (item) {
-    item.addEventListener('click', function () {
-        buffer.nmbPress(item.textContent)
+    document.querySelectorAll('.number__button')
+    .forEach(function (item) {
+        item.addEventListener('click', function () {
+            buffer.nmbPress(item.textContent)
+            display.textContent = buffer.buffer();
+        })
+    });
+
+    document.querySelectorAll('.operator__button')
+    .forEach(function (item) {
+        item.addEventListener('click', function() {
+            buffer.opPress(item.textContent)
+            display.textContent = buffer.buffer();
+        })
+    })
+
+    document.querySelector('.equal__button')
+    .addEventListener('click', function () {
+        display.textContent = buffer.eqlPress();
+    })
+
+    // Backspace Button
+    document.querySelector('.backspace__button')
+    .addEventListener('click', function () {
+        buffer.bksPress()
         display.textContent = buffer.buffer();
     })
-});
-
-document.querySelectorAll('.operator__button')
-.forEach(function (item) {
-    item.addEventListener('click', function() {
-        buffer.opPress(item.textContent)
-        display.textContent = buffer.buffer();
-    })
-})
-
-document.querySelector('.equal__button')
-.addEventListener('click', function () {
-    display.textContent = buffer.eqlPress();
-})
-
-// Backspace Button
-document.querySelector('.backspace__button')
-.addEventListener('click', function () {
-    buffer.bksPress()
-    display.textContent = buffer.buffer();
-})

@@ -22,13 +22,12 @@ main {
     height: 50vh;
     max-width: 20rem;
     min-width: 10rem;
-    overflow: hidden;
     padding: 2rem;
 
     border-radius: 16px;
 
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template: auto / 1fr;
 
     background: rgba(40, 40, 40, 0.2);
     backdrop-filter: blur(10px);
@@ -36,21 +35,43 @@ main {
 
     .display__box {
         background: rgba(0, 0, 0, 0.6);
-        border-radius: 15px;
         color: white;
+        border-radius: 15px;
+
         max-height: 40%;
         min-height: 3rem;
         min-width: 50%;
     }
 
-    .control__button {
-        display: inline-block;
-        
-        .clear__button,
-        .equal__button,
-        .backspace__button {
-            flex-wrap: wrap;
-    }}
+    .keypad {
+        display: grid;
+        grid-template: repeat(4, 1fr) / repeat(4, 1fr);
+
+        .operator__box {
+            display: grid;
+            grid-row: repeat(4, 1fr);
+            
+            grid-column: 4;
+            grid-row: 1 / span 4;
+        }
+
+        .number__box {
+            grid-column: 1 / span 3;
+            grid-row: 2 / span 3;
+
+            display: grid;
+            grid-template: repeat(4, 1fr) / repeat(3, 1fr);
+
+        }
+
+        .control__button {
+            grid-column: 1 / span 4;
+            grid-row: 1;
+
+            display: flex;
+        }
+    }
+    
 
     .btn {
         width: 3rem;
