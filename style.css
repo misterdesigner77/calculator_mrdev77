@@ -1,3 +1,7 @@
+:root {
+    --gap: 0.2rem;
+}
+
 *, *::after, *::before {
     margin: 0;
     padding: 0;
@@ -5,7 +9,7 @@
 }
 
 html {    
-    font-size: 62,5%;
+    font-size: 62.5%;
 }
 
 body {
@@ -14,45 +18,69 @@ body {
     align-items: center;
     justify-content: center;
     background: 
-    linear-gradient(rgba(0, 0, 0, 0.6)),
     url(./bkg.jpg) right / cover no-repeat;
+
+    &.love {
+        background: #ffe6fa url(./love.jpg) bottom / cover no-repeat;
+    }
+
+    .us {
+        width: 40rem;
+    }
 }
 
 main {
-    height: 50vh;
-    max-width: 20rem;
-    min-width: 10rem;
+    min-height: 40vh;
+    width: 60vw;
+    min-width: 30vw;
     padding: 2rem;
 
     border-radius: 16px;
 
     display: grid;
-    grid-template: auto / 1fr;
+    grid-template: 1fr 4fr / 1fr;
 
     background: rgba(40, 40, 40, 0.2);
     backdrop-filter: blur(10px);
     box-shadow: 10px 10px 20px rgba(0, 0, 0, 0.8);
+
+    transition: 0.5s;
+
+    gap: 2rem;
 
     .display__box {
         background: rgba(0, 0, 0, 0.6);
         color: white;
         border-radius: 15px;
 
-        max-height: 40%;
-        min-height: 3rem;
+        height: 6rem;
         min-width: 50%;
+
+        position: relative;
+
+        .display {
+            position: absolute;
+            font-size: larger;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
     }
 
     .keypad {
         display: grid;
+        grid-row: 2;
+        
         grid-template: repeat(4, 1fr) / repeat(4, 1fr);
+
+        gap: 0.2rem;
 
         .operator__box {
             display: grid;
-            grid-row: repeat(4, 1fr);
-            
             grid-column: 4;
-            grid-row: 1 / span 4;
+            grid-row: 2 / span 3;
+
+            gap: var(--gap);        
         }
 
         .number__box {
@@ -62,6 +90,8 @@ main {
             display: grid;
             grid-template: repeat(4, 1fr) / repeat(3, 1fr);
 
+            gap: var(--gap);
+
         }
 
         .control__button {
@@ -69,12 +99,22 @@ main {
             grid-row: 1;
 
             display: flex;
+
+            gap: var(--gap);
+
+            .btn {
+                flex: 1;
+            }
+        }
+
+        .btn--zero {
+            grid-column: span 2;
+
         }
     }
     
 
     .btn {
-        width: 3rem;
         background: rgb(83, 82, 82);
         border: none;
         padding: 0.5rem 1rem;
@@ -86,7 +126,11 @@ main {
         &:hover {
             scale: 1.1;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
-            background-color: blueviolet;
+            background-color: rgb(226, 125, 43);
         }
     }
+}
+
+.hidden {
+    display: none;
 }

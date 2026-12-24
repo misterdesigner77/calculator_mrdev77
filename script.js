@@ -1,7 +1,7 @@
     'use strict' 
 
     const debug = {
-        key: true,
+        key: false,
         log (...message) {
             if (this.key) console.log(...message)
         }
@@ -26,8 +26,11 @@
             if (op === '/' && y === '0') {
                 return 'Are u joking me?'
             }
-            if (x === '3' && op === '/' && y === '1998') {
-                // EasterEgg
+            if (x === '3.111' && op === '/' && y === '1998') {
+                // EasterEgg   
+                document.querySelector('main').classList.toggle('hidden');
+                document.querySelector('.easter__egg').classList.toggle('hidden');
+                document.querySelector('body').classList.toggle('love');
             }
 
             return String(this.round(this.operations[op](Number(x), Number(y))));
